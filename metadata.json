@@ -1,0 +1,5 @@
+{
+  "name": "Anshu AI",
+  "description": "An advanced AI assistant focused on coding, supporting multiple languages with Hinglish as default. Features real-time voice and chat interactions.",
+  "requestFramePermissions": ["microphone"]
+}

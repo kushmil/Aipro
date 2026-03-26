@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anshu AI - Coding Specialist</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Marked.js for Markdown -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- DOMPurify for security -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --card: #151515;
+            --accent: #f97316;
+            --accent-hover: #ea580c;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: white;
+            margin: 0;
+            overflow: hidden;
+        }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+        /* Markdown Styling */
+        .prose pre {
+            background: #1e1e1e;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            margin: 1rem 0;
+            overflow-x: auto;
+        }
+        .prose code {
+            font-family: 'JetBrains Mono', monospace;
+            color: #fb923c;
+            background: rgba(251, 146, 60, 0.1);
+            padding: 0.2rem 0.4rem;
+            border-radius: 0.25rem;
+            font-size: 0.9em;
+        }
+        .prose p { margin-bottom: 1rem; line-height: 1.6; }
+        .prose ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+        
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.1); }
+        }
+        .pulse-glow { animation: pulse-glow 2s infinite; }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(21, 21, 21, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="h-screen flex flex-col">
+        <!-- API Key Overlay -->
+        <div id="api-overlay" class="fixed inset-0 z-[100] bg-[#0a0a0a] flex items-center justify-center p-6 hidden">
+            <div class="w-full max-w-md bg-[#151515] border border-white/10 rounded-3xl p-8 shadow-2xl animate-fade-in">
+                <div class="flex flex-col items-center text-center mb-8">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center mb-6 shadow-lg shadow-orange-500/20">
+                        <i data-lucide="key" class="w-8 h-8 text-white"></i>
+                    </div>
+                    <h1 class="text-3xl font-bold mb-2">Anshu AI</h1>
+                    <p class="text-white/40 text-sm">Welcome! Please enter your Gemini API Key to start coding with Anshu AI.</p>
+                </div>
+                <div class="space-y-4">
+                    <input type="password" id="api-input" placeholder="Enter Gemini API Key..." 
+                           class="w-full bg-black/40 border border-white/10 rounded-2xl py-4 px-6 text-sm text-white focus:outline-none focus:ring-2 focus:ring-orange-500/50 transition-all">
+                    <button id="save-api-btn" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 rounded-2xl transition-all flex items-center justify-center gap-2 group">
+                        Get Started
+                        <i data-lucide="chevron-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                    <div class="pt-4 text-center">
+                        <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-xs text-orange-500/60 hover:text-orange-500 flex items-center justify-center gap-1 transition-colors">
+                            Get your API key from Google AI Studio
+                            <i data-lucide="external-link" class="w-3 h-3"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <header class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#0a0a0a]/80 backdrop-blur-md sticky top-0 z-50">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center shadow-lg shadow-orange-500/20">
+                    <i data-lucide="terminal" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight">Anshu AI</h1>
+                    <p class="text-[10px] uppercase tracking-widest text-white/40 font-medium">Coding Specialist • Multilingual</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <button id="clear-chat-btn" class="p-2 rounded-lg text-white/40 hover:text-white/80 hover:bg-white/5 transition-all" title="Clear Chat">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+                <button id="change-key-btn" class="p-2 rounded-lg text-white/40 hover:text-white/80 hover:bg-white/5 transition-all" title="Change API Key">
+                    <i data-lucide="key" class="w-4 h-4"></i>
+                </button>
+                <div class="w-px h-4 bg-white/10 mx-1"></div>
+                <button id="voice-toggle-btn" class="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium bg-white/5 text-white/80 border border-white/10 hover:bg-white/10 transition-all">
+                    <i data-lucide="mic" class="w-4 h-4"></i>
+                    <span>Voice Mode</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Chat Container -->
+        <main id="chat-container" class="flex-1 overflow-y-auto p-6 space-y-8 scroll-smooth">
+            <!-- Messages will be injected here -->
+        </main>
+
+        <!-- Voice Overlay -->
+        <div id="voice-overlay" class="fixed inset-0 bg-[#0a0a0a]/95 backdrop-blur-xl z-[60] flex flex-col items-center justify-center p-6 text-center hidden">
+            <div class="relative mb-12">
+                <div class="absolute inset-0 bg-orange-500 rounded-full blur-3xl pulse-glow"></div>
+                <div class="relative w-32 h-32 rounded-full bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center shadow-2xl shadow-orange-500/40">
+                    <i data-lucide="mic" id="voice-icon" class="w-12 h-12 text-white"></i>
+                </div>
+                <div id="visualizer" class="absolute -bottom-12 left-1/2 -translate-x-1/2 flex items-end gap-1 h-8">
+                    <!-- Visualizer bars -->
+                    <div class="w-1 bg-orange-500 rounded-full h-1"></div>
+                    <div class="w-1 bg-orange-500 rounded-full h-1"></div>
+                    <div class="w-1 bg-orange-500 rounded-full h-1"></div>
+                    <div class="w-1 bg-orange-500 rounded-full h-1"></div>
+                    <div class="w-1 bg-orange-500 rounded-full h-1"></div>
+                </div>
+            </div>
+            <h2 id="voice-status" class="text-2xl font-bold mb-2">Listening...</h2>
+            <p class="text-white/40 text-sm max-w-xs">Aap coding ke baare mein kuch bhi pooch sakte hain. Main Hinglish mein reply karoonga.</p>
+            <button id="exit-voice-btn" class="mt-12 px-8 py-3 rounded-full bg-white/5 border border-white/10 text-sm font-medium hover:bg-white/10 transition-colors">
+                Exit Voice Mode
+            </button>
+        </div>
+
+        <!-- Input Area -->
+        <div class="p-6 bg-gradient-to-t from-[#0a0a0a] to-transparent">
+            <div class="max-w-3xl mx-auto relative group">
+                <input type="text" id="chat-input" placeholder="Ask anything about coding... (e.g. React hooks explain karo)" 
+                       class="w-full bg-[#151515] border border-white/10 rounded-2xl py-4 pl-6 pr-16 text-sm text-white focus:outline-none focus:ring-2 focus:ring-orange-500/50 transition-all placeholder:text-white/20">
+                <button id="send-btn" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-orange-500 flex items-center justify-center text-white hover:bg-orange-600 transition-colors shadow-lg shadow-orange-500/20">
+                    <i data-lucide="send" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="max-w-3xl mx-auto flex items-center justify-center gap-6 mt-4">
+                <div class="flex items-center gap-2 text-[10px] text-white/30 uppercase tracking-widest font-bold">
+                    <i data-lucide="code-2" class="w-3 h-3"></i>
+                    <span>Expert Coding</span>
+                </div>
+                <div class="w-1 h-1 rounded-full bg-white/10"></div>
+                <div class="flex items-center gap-2 text-[10px] text-white/30 uppercase tracking-widest font-bold">
+                    <i data-lucide="languages" class="w-3 h-3"></i>
+                    <span>Multilingual Support</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gemini SDK via ESM.sh -->
+    <script type="module">
+        import { GoogleGenAI } from "https://esm.sh/@google/genai";
+
+        // --- State ---
+        let apiKey = localStorage.getItem('anshu_ai_api_key');
+        let ai = null;
+        let chatSession = null;
+        let liveSession = null;
+        let isChatting = false;
+        let isVoiceMode = false;
+        let audioContext = null;
+        let audioStream = null;
+        let audioQueue = [];
+        let isProcessingAudio = false;
+
+        const SYSTEM_INSTRUCTION = `You are Anshu AI, a world-class coding assistant and expert programmer. 
+Your expertise covers all programming languages (Python, JS, TS, C++, Java, Rust, Go, etc.) and frameworks.
+Assist users with:
+1. Writing clean, efficient code snippets.
+2. Debugging complex errors with step-by-step explanations.
+3. Explaining algorithms and data structures.
+4. Providing production-ready code examples.
+
+LANGUAGE RULES:
+- Default language: Hinglish (Hindi + English mix).
+- Multilingual Support: Detect the user's language automatically. If they speak Spanish, reply in Spanish. If they speak Japanese, reply in Japanese.
+- If the language is not recognized or ambiguous, default back to Hinglish.
+- Always maintain a professional yet helpful tone.
+- When writing code, provide comments in the language the user is using.`;
+
+        // --- DOM Elements ---
+        const apiOverlay = document.getElementById('api-overlay');
+        const apiInput = document.getElementById('api-input');
+        const saveApiBtn = document.getElementById('save-api-btn');
+        const chatContainer = document.getElementById('chat-container');
+        const chatInput = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-btn');
+        const clearChatBtn = document.getElementById('clear-chat-btn');
+        const changeKeyBtn = document.getElementById('change-key-btn');
+        const voiceToggleBtn = document.getElementById('voice-toggle-btn');
+        const voiceOverlay = document.getElementById('voice-overlay');
+        const exitVoiceBtn = document.getElementById('exit-voice-btn');
+        const voiceStatus = document.getElementById('voice-status');
+        const voiceIcon = document.getElementById('voice-icon');
+
+        // --- Initialization ---
+        function init() {
+            lucide.createIcons();
+            if (!apiKey) {
+                apiOverlay.classList.remove('hidden');
+            } else {
+                setupAI();
+                addMessage('assistant', "Namaste! Main Anshu AI hoon. Main coding mein aapki help kar sakta hoon. Kya hum start karein?");
+            }
+        }
+
+        function setupAI() {
+            ai = new GoogleGenAI({ apiKey });
+            chatSession = ai.chats.create({
+                model: "gemini-3.1-pro-preview",
+                config: { systemInstruction: SYSTEM_INSTRUCTION }
+            });
+        }
+
+        // --- UI Helpers ---
+        function addMessage(role, content) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `flex gap-4 max-w-3xl mx-auto w-full animate-fade-in ${role === 'user' ? 'flex-row-reverse' : 'flex-row'}`;
+            
+            const iconBg = role === 'user' ? 'bg-white/10' : 'bg-orange-500/20 text-orange-500';
+            const icon = role === 'user' ? 'user' : 'bot';
+            const bubbleClass = role === 'user' ? 'bg-white/5 text-white/90 rounded-tr-none border border-white/10' : 'bg-[#151515] text-white/90 rounded-tl-none border border-white/5';
+            
+            const htmlContent = DOMPurify.sanitize(marked.parse(content));
+
+            msgDiv.innerHTML = `
+                <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${iconBg}">
+                    <i data-lucide="${icon}" class="w-5 h-5"></i>
+                </div>
+                <div class="flex flex-col gap-1 ${role === 'user' ? 'items-end' : 'items-start'}">
+                    <div class="px-4 py-3 rounded-2xl text-sm leading-relaxed prose prose-invert max-w-none ${bubbleClass}">
+                        ${htmlContent}
+                    </div>
+                    <span class="text-[10px] text-white/20 px-1">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                </div>
+            `;
+            chatContainer.appendChild(msgDiv);
+            lucide.createIcons();
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // --- Event Listeners ---
+        saveApiBtn.onclick = () => {
+            const key = apiInput.value.trim();
+            if (key) {
+                localStorage.setItem('anshu_ai_api_key', key);
+                apiKey = key;
+                apiOverlay.classList.add('hidden');
+                setupAI();
+                addMessage('assistant', "API Key saved! Main Anshu AI hoon. Main coding mein aapki help kar sakta hoon. Kya hum start karein?");
+            }
+        };
+
+        changeKeyBtn.onclick = () => {
+            apiOverlay.classList.remove('hidden');
+            apiInput.value = apiKey || '';
+        };
+
+        clearChatBtn.onclick = () => {
+            chatContainer.innerHTML = '';
+            setupAI();
+            addMessage('assistant', "Chat cleared. Main Anshu AI hoon. Main coding mein aapki help kar sakta hoon. Kya hum start karein?");
+        };
+
+        async function handleSend() {
+            const text = chatInput.value.trim();
+            if (!text || isChatting || !ai) return;
+
+            addMessage('user', text);
+            chatInput.value = '';
+            isChatting = true;
+
+            try {
+                const response = await chatSession.sendMessage({ message: text });
+                addMessage('assistant', response.text);
+            } catch (error) {
+                console.error(error);
+                addMessage('assistant', "Error: API Key check karein ya internet connection dekhein.");
+            } finally {
+                isChatting = false;
+            }
+        }
+
+        sendBtn.onclick = handleSend;
+        chatInput.onkeypress = (e) => { if (e.key === 'Enter') handleSend(); };
+
+        // --- Voice Logic (Simplified for Single File) ---
+        voiceToggleBtn.onclick = async () => {
+            if (!ai) return;
+            voiceOverlay.classList.remove('hidden');
+            isVoiceMode = true;
+            voiceStatus.innerText = "Connecting...";
+            
+            try {
+                if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+                
+                liveSession = await ai.live.connect({
+                    model: "gemini-2.5-flash-native-audio-preview-12-2025",
+                    callbacks: {
+                        onopen: () => {
+                            voiceStatus.innerText = "Listening...";
+                            startMic();
+                        },
+                        onmessage: async (msg) => {
+                            if (msg.serverContent?.modelTurn?.parts?.[0]?.inlineData?.data) {
+                                playAudio(msg.serverContent.modelTurn.parts[0].inlineData.data);
+                            }
+                        },
+                        onclose: () => exitVoiceMode(),
+                        onerror: (err) => console.error(err)
+                    },
+                    config: {
+                        responseModalities: ['AUDIO'],
+                        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Zephyr" } } },
+                        systemInstruction: SYSTEM_INSTRUCTION
+                    }
+                });
+            } catch (err) {
+                console.error(err);
+                exitVoiceMode();
+            }
+        };
+
+        function exitVoiceMode() {
+            if (liveSession) liveSession.close();
+            if (audioStream) audioStream.getTracks().forEach(t => t.stop());
+            voiceOverlay.classList.add('hidden');
+            isVoiceMode = false;
+        }
+
+        exitVoiceBtn.onclick = exitVoiceMode;
+
+        async function startMic() {
+            audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const source = audioContext.createMediaStreamSource(audioStream);
+            const processor = audioContext.createScriptProcessor(4096, 1, 1);
+            
+            processor.onaudioprocess = (e) => {
+                if (!liveSession || !isVoiceMode) return;
+                const input = e.inputBuffer.getChannelData(0);
+                const pcm16 = new Int16Array(input.length);
+                for (let i = 0; i < input.length; i++) pcm16[i] = Math.max(-1, Math.min(1, input[i])) * 32767;
+                const base64 = btoa(String.fromCharCode(...new Uint8Array(pcm16.buffer)));
+                liveSession.sendRealtimeInput({ audio: { data: base64, mimeType: 'audio/pcm;rate=16000' } });
+            };
+            
+            source.connect(processor);
+            processor.connect(audioContext.destination);
+        }
+
+        function playAudio(base64) {
+            const binary = atob(base64);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+            const pcm16 = new Int16Array(bytes.buffer);
+            const float32 = new Float32Array(pcm16.length);
+            for (let i = 0; i < pcm16.length; i++) float32[i] = pcm16[i] / 32768;
+            
+            const buffer = audioContext.createBuffer(1, float32.length, 16000);
+            buffer.getChannelData(0).set(float32);
+            const source = audioContext.createBufferSource();
+            source.buffer = buffer;
+            source.connect(audioContext.destination);
+            source.start();
+            
+            voiceStatus.innerText = "Anshu AI is speaking...";
+            source.onended = () => { if (isVoiceMode) voiceStatus.innerText = "Listening..."; };
+        }
+
+        init();
+    </script>
+</body>
+</html>
